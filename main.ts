@@ -20,8 +20,18 @@ function validate(text: string): number {
   if (points < 1 || points > LIMIT) {
     throw new Error(`entry.txt must be 1..${LIMIT} characters, got ${points}`);
   }
+  // The gate counts characters, but the leaderboard's Size column is bytes:
+  // keep the entry tight on both measures so a later wording tweak cannot
+  // silently grow the file past the character gate in multi-byte text.
+  const bytes = Buffer.byteLength(text, "utf8");
+  if (bytes > LIMIT) {
+    throw new Error(`entry.txt must be at most ${LIMIT} bytes, got ${bytes}`);
+  }
   if (text.trim().length === 0) {
     throw new Error("entry.txt must not be only whitespace");
+  }
+  if (text !== text.trim()) {
+    throw new Error("entry.txt must not start or end with whitespace");
   }
   if (text.includes("\n") || text.includes("\r")) {
     throw new Error("entry.txt must be a single line");
